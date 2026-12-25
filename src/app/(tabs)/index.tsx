@@ -1,24 +1,9 @@
 import Header from "@/components/Header";
-import { ensureSession, getExercises } from "@/lib/api";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Link } from "expo-router";
-import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 const Index = () => {
-  useEffect(() => {
-    const fetchFunction = async () => {
-      try {
-        await ensureSession();
-        let result2 = await getExercises();
-
-        console.log("Aantal exercises:", result2.length);
-      } catch (error) {
-        console.log("Er ging iets mis:", error);
-      }
-    };
-    fetchFunction();
-  }, []);
   return (
     <View style={styles.container}>
       <Header
