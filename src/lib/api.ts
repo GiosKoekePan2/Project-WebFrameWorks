@@ -1,11 +1,11 @@
 import type {
-    Exercise,
-    NewRoutineExercise,
-    NewSetLog,
-    Routine,
-    RoutineExercise,
-    SetLog,
-    WorkoutSession,
+  Exercise,
+  NewRoutineExercise,
+  NewSetLog,
+  Routine,
+  RoutineExercise,
+  SetLog,
+  WorkoutSession,
 } from "@/type";
 import { supabase } from "./supabase";
 
@@ -41,6 +41,16 @@ export const createExercise = async (
     .insert({ name, muscle_group: muscleGroup })
     .select()
     .single();
+  if (error) throw error;
+  return data;
+};
+
+export const getExerciseById = async (id: number): Promise<Exercise | null> => {
+  const { data, error } = await supabase
+    .from("exercises")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
   if (error) throw error;
   return data;
 };

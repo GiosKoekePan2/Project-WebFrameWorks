@@ -64,3 +64,24 @@ export interface NewSetLog {
   reps: number;
   to_failure: boolean;
 }
+
+export interface ActiveSet {
+  setNumber: number;
+  weight: number;
+  reps: number;
+  done: boolean;
+}
+
+export interface ActiveExercise {
+  exerciseId: number;
+  name: string;
+  restSeconds: number;
+  sets: ActiveSet[];
+}
+
+export interface ActiveWorkout {
+  routineId: number;
+  routineName: string;
+  startedAt: string;
+  exercises: ActiveExercise[];
+}
