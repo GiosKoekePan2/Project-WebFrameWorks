@@ -1,10 +1,16 @@
 import Header from "@/components/Header";
 import { ensureSession, getRoutineById, getRoutineExercises } from "@/lib/api";
 import type { Routine, RoutineExercise } from "@/type";
-import { Link, router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import {
+  Link,
+  router,
+  useFocusEffect,
+  useLocalSearchParams,
+} from "expo-router";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
+  FlatList,
   Pressable,
   StyleSheet,
   Text,
@@ -21,22 +27,25 @@ const RoutineDetail = () => {
   );
   const [loading, setLoading] = useState<boolean>(true);
 
-  useEffect(() => {
-    const loadExercise = async () => {
-      try {
-        await ensureSession();
-        const routineData = await getRoutineById(routineId);
-        const routineExercisesData = await getRoutineExercises(routineId);
-        setRoutine(routineData);
-        setRoutineExercises(routineExercisesData);
-      } catch (error) {
-        console.log("Laden mislukt", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadExercise();
-  }, [routineId]);
+  const loadExercise = async () => {
+    try {
+      await ensureSession();
+      const routineData = await getRoutineById(routineId);
+      const routineExercisesData = await getRoutineExercises(routineId);
+      setRoutine(routineData);
+      setRoutineExercises(routineExercisesData);
+    } catch (error) {
+      console.log("Laden mislukt", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      loadExercise();
+    }, [routineId]),
+  );
 
   if (loading) {
     return (
@@ -71,12 +80,22 @@ const RoutineDetail = () => {
           <Text>Add Exercise</Text>
         </Pressable>
       </Link>
-      <Link href={`/exercises/1`} asChild>
-        <Pressable>
-          <Text>go to exercise</Text>
-        </Pressable>
-      </Link>
-      <Text>Routine id: {routineId}</Text>
+
+      <FlatList
+        data={routineExercises}
+        keyExtractor={(item) => item.id.toString()}
+        renderItem={({ item }) => (
+          <Link href={`/exercises/${item.exercise_id}`} asChild>
+            <Pressable>
+              <Text>{item.exercise.name}</Text>
+              <Text>
+                {item.sets} sets x {item.reps} reps · {item.start_weight} kg
+              </Text>
+            </Pressable>
+          </Link>
+        )}
+        ListEmptyComponent={<Text>No exercise yet.</Text>}
+      />
     </View>
   );
 };
