@@ -5,7 +5,8 @@ import type {
   Routine,
   RoutineExercise,
 } from "@/type";
-import { createContext, ReactNode, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createContext, ReactNode, useEffect, useState } from "react";
 
 interface IWorkoutContext {
   activeWorkout: ActiveWorkout | null;
@@ -33,6 +34,45 @@ const WorkoutProvider = ({ children }: { children: ReactNode }) => {
   const [activeWorkout, setActiveWorkout] = useState<ActiveWorkout | null>(
     null,
   );
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const value: string | null =
+          await AsyncStorage.getItem("activeWorkout");
+        if (value !== null) {
+          setActiveWorkout(JSON.parse(value));
+        }
+      } catch (error) {
+        console.log("The activeworkout could not be loaded", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadData();
+  }, []);
+
+  useEffect(() => {
+    if (loading) {
+      return;
+    }
+    const storeData = async () => {
+      try {
+        if (activeWorkout === null) {
+          await AsyncStorage.removeItem("activeWorkout");
+        } else {
+          await AsyncStorage.setItem(
+            "activeWorkout",
+            JSON.stringify(activeWorkout),
+          );
+        }
+      } catch (error) {
+        console.log("The activeworkout could not be saved", error);
+      }
+    };
+    storeData();
+  }, [activeWorkout, loading]);
 
   const startWorkout = (
     routineExercises: RoutineExercise[],

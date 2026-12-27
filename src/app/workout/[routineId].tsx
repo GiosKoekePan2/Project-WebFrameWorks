@@ -1,7 +1,10 @@
 import Header from "@/components/Header";
+import { SettingsContext } from "@/context/settingsContext";
 import { WorkoutContext } from "@/context/workoutContext";
 import { ensureSession, getRoutineById, getRoutineExercises } from "@/lib/api";
+import * as Notifications from "expo-notifications";
 import { Link, router, useLocalSearchParams } from "expo-router";
+import * as Speech from "expo-speech";
 import { useContext, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -19,7 +22,14 @@ const Workout = () => {
   const { activeWorkout, startWorkout, updateSet, finishWorkout } =
     useContext(WorkoutContext);
 
+  const { settings } = useContext(SettingsContext);
+
   const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
+  const [notificationsAllowed, setNotificationsAllowed] =
+    useState<boolean>(false);
+  const [restNotificationId, setRestNotificationId] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     if (activeWorkout?.routineId === targetRoutineId) return;
@@ -48,6 +58,28 @@ const Workout = () => {
     return () => clearTimeout(timeout);
   }, [secondsLeft]);
 
+  useEffect(() => {
+    (async () => {
+      await Notifications.setNotificationChannelAsync("rest-timer", {
+        name: "Rusttimer",
+        importance: Notifications.AndroidImportance.HIGH,
+      });
+
+      const { status } = await Notifications.requestPermissionsAsync();
+      if (status !== "granted") {
+        setNotificationsAllowed(false);
+        return;
+      }
+      setNotificationsAllowed(true);
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (secondsLeft !== 0 || !settings.voiceCoach) return;
+
+    Speech.speak("Rust voorbij, volgende set!", { language: "nl-NL" });
+  }, [secondsLeft, settings.voiceCoach]);
+
   if (!activeWorkout) {
     return (
       <View style={styles.container}>
@@ -56,8 +88,32 @@ const Workout = () => {
     );
   }
 
+  const cancelRestNotification = async () => {
+    if (restNotificationId === null) return;
+
+    await Notifications.cancelScheduledNotificationAsync(restNotificationId);
+    setRestNotificationId(null);
+  };
+
+  const scheduleRestNotification = async (seconds: number) => {
+    await cancelRestNotification();
+    if (!notificationsAllowed) return;
+
+    const id = await Notifications.scheduleNotificationAsync({
+      content: { title: "Rust Voorbij", body: "Tijd voor de volgende set 💪" },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        seconds: seconds,
+        channelId: "rest-timer",
+      },
+    });
+    setRestNotificationId(id);
+  };
+
   const handleFinish = async () => {
     try {
+      Speech.stop();
+      await cancelRestNotification();
       await finishWorkout();
       router.dismissAll();
     } catch (error) {
@@ -73,12 +129,22 @@ const Workout = () => {
         onFinish={handleFinish}
       />
 
+      {!notificationsAllowed && (
+        <Text>Meldingen staan uit, je krijgt geen melding na je rusttijd.</Text>
+      )}
+
       {secondsLeft !== null && (
         <View>
           <Text>
             {secondsLeft > 0 ? `Rest: ${secondsLeft}s` : "Rest done!"}
           </Text>
-          <Pressable onPress={() => setSecondsLeft(null)}>
+          <Pressable
+            onPress={() => {
+              setSecondsLeft(null);
+              cancelRestNotification();
+              Speech.stop();
+            }}
+          >
             <Text>Skip</Text>
           </Pressable>
         </View>
@@ -129,9 +195,17 @@ const Workout = () => {
                   <Text>+</Text>
                 </Pressable>
                 <Pressable
-                  onPress={() => {
+                  onPress={async () => {
                     updateSet(index, setIndex, { done: !set.done });
-                    if (!set.done) setSecondsLeft(item.restSeconds);
+                    if (!set.done) {
+                      setSecondsLeft(item.restSeconds);
+                      if (settings.voiceCoach) {
+                        Speech.speak(`Rust ${item.restSeconds} seconden`, {
+                          language: "nl-NL",
+                        });
+                      }
+                      await scheduleRestNotification(item.restSeconds);
+                    }
                   }}
                 >
                   <Text>{set.done ? "✓ Done" : "Complete"}</Text>
