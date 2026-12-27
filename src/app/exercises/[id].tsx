@@ -1,4 +1,10 @@
 import Header from "@/components/Header";
+import {
+  ensureSession,
+  getExerciseById,
+  getSetLogsForExercise,
+} from "@/lib/api";
+import type { Exercise, SetLog } from "@/type";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -13,19 +19,17 @@ const ExerciseDetail = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const exerciseId = Number(id);
 
-  const [routine, setRoutine] = useState<Routine | null>(null);
-  const [routineExercises, setRoutineExercises] = useState<RoutineExercise[]>(
-    [],
-  );
+  const [exercise, setExercise] = useState<Exercise | null>(null);
+  const [setlogs, setSetLogs] = useState<SetLog[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
   const loadExercise = async () => {
     try {
       await ensureSession();
-      const routineData = await getRoutineById(exerciseId);
-      const routineExercisesData = await getRoutineExercises(exerciseId);
-      setRoutine(routineData);
-      setRoutineExercises(routineExercisesData);
+      const exerciseData = await getExerciseById(exerciseId);
+      const setLogsData = await getSetLogsForExercise(exerciseId);
+      setExercise(exerciseData);
+      setSetLogs(setLogsData);
     } catch (error) {
       console.log("Laden mislukt", error);
     } finally {
@@ -47,46 +51,34 @@ const ExerciseDetail = () => {
     );
   }
 
-  if (!routine) {
+  if (!exercise) {
     return (
       <View style={styles.container}>
-        <Header title="Routine" onBack={() => router.back()} />
-        <Text>Routine not found.</Text>
+        <Header title="Exercise" onBack={() => router.back()} />
+        <Text>Exercise not found.</Text>
       </View>
     );
   }
 
+  const personalRecord = Math.max(
+    0,
+    ...setlogs.map((setlog) => setlog.weight_kg),
+  );
+
   return (
     <View style={styles.container}>
-      <Header title={routine.name} onBack={() => router.back()} />
-      <Link href={`/workout/${exerciseId}`} asChild>
-        <Pressable>
-          <Text>Start Workout</Text>
-        </Pressable>
-      </Link>
-      <Link
-        href={{ pathname: "/add-exercise", params: { routineId: exerciseId } }}
-        asChild
-      >
-        <Pressable>
-          <Text>Add Exercise</Text>
-        </Pressable>
-      </Link>
+      <Header title={exercise.name} onBack={() => router.back()} />
+      <Text>Personal record: {personalRecord}</Text>
 
       <FlatList
-        data={routineExercises}
+        data={setlogs}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
-          <Link href={`/exercises/${item.exercise_id}`} asChild>
-            <Pressable>
-              <Text>{item.exercise.name}</Text>
-              <Text>
-                {item.sets} sets x {item.reps} reps · {item.start_weight} kg
-              </Text>
-            </Pressable>
-          </Link>
+          <Text>
+            {item.weight_kg} kg x {item.reps} reps
+          </Text>
         )}
-        ListEmptyComponent={<Text>No exercise yet.</Text>}
+        ListEmptyComponent={<Text>No sets yet.</Text>}
       />
     </View>
   );
