@@ -5,12 +5,14 @@ export interface AppSettings {
   voiceCoach: boolean;
   stepGoal: number;
   trainingDays: number[];
+  calendarEventIds: string[];
 }
 
 const defaultSettings: AppSettings = {
   voiceCoach: true,
   stepGoal: 8000,
   trainingDays: [],
+  calendarEventIds: [],
 };
 
 export interface ISettingsContext {
