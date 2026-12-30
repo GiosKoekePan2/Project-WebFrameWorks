@@ -47,7 +47,7 @@ const RoutineDetail = () => {
       setRoutine(routineData);
       setRoutineExercises(routineExercisesData);
     } catch (error) {
-      console.log("Laden mislukt", error);
+      console.log("Loading failed", error);
     } finally {
       setLoading(false);
     }

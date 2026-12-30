@@ -9,6 +9,7 @@ import type { WorkoutSession } from "@/types";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
+import { Calendar } from "react-native-calendars";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
 const History = () => {
@@ -36,6 +37,14 @@ const History = () => {
       console.log("Remove failed", error);
     }
   };
+
+  const markedDates: Record<string, { selected: boolean; selectedColor: string }> = {};
+
+  workouts.forEach((workout) => {
+    const date = workout.started_at.slice(0, 10);
+    markedDates[date] = { selected: true, selectedColor: colors.success };
+  });
+
   return (
     <View style={styles.container}>
       <Header title="History" />
@@ -43,6 +52,55 @@ const History = () => {
         data={workouts}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={styles.list}
+        ListHeaderComponent={
+          <View style={styles.calendarCard}>
+            <View style={styles.calendarTop}>
+              <Text style={styles.todayLabel}>Today</Text>
+              <Text style={styles.todayText}>
+                {new Date().toLocaleDateString("en-GB", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </Text>
+              <View style={styles.legend}>
+                <View style={styles.legendItem}>
+                  <View
+                    style={[styles.legendDot, { backgroundColor: colors.success }]}
+                  />
+                  <Text style={styles.mutedText}>Trained</Text>
+                </View>
+                <View style={styles.legendItem}>
+                  <View
+                    style={[styles.legendDot, { backgroundColor: colors.primary }]}
+                  />
+                  <Text style={styles.mutedText}>Today</Text>
+                </View>
+              </View>
+            </View>
+            <Calendar
+              markedDates={markedDates}
+              firstDay={1}
+              enableSwipeMonths
+              theme={{
+                calendarBackground: colors.card,
+                monthTextColor: colors.text,
+                textMonthFontWeight: "700",
+                textSectionTitleColor: colors.textDim,
+                dayTextColor: colors.text,
+                textDisabledColor: colors.border,
+                todayTextColor: colors.text,
+                todayBackgroundColor: colors.primary,
+                selectedDayTextColor: colors.text,
+                arrowColor: colors.primary,
+                dotColor: colors.success,
+                todayDotColor: colors.success,
+                selectedDotColor: colors.success,
+              }}
+            />
+          </View>
+        }
         renderItem={({ item }) => {
           const minutes = Math.round(
             (new Date(item.ended_at).getTime() -
@@ -74,7 +132,11 @@ const History = () => {
                 hitSlop={8}
                 style={styles.deleteIcon}
               >
-                <Ionicons name="trash-outline" size={20} color={colors.danger} />
+                <Ionicons
+                  name="trash-outline"
+                  size={20}
+                  color={colors.danger}
+                />
               </Pressable>
             </View>
           );
@@ -98,6 +160,47 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  calendarTop: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    gap: spacing.xs,
+  },
+  todayLabel: {
+    color: colors.textMuted,
+    fontSize: fontSize.small,
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 1,
+  },
+  todayText: {
+    color: colors.text,
+    fontSize: fontSize.large,
+    fontWeight: "700",
+  },
+  legend: {
+    flexDirection: "row",
+    gap: spacing.lg,
+    marginTop: spacing.xs,
+  },
+  legendItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  legendDot: {
+    width: 10,
+    height: 10,
+    borderRadius: radius.full,
+  },
+  calendarCard: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    padding: spacing.sm,
+    marginBottom: spacing.md,
+    overflow: "hidden",
   },
   list: {
     paddingHorizontal: spacing.lg,

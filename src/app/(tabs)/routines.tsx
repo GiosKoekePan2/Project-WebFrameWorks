@@ -26,7 +26,7 @@ const Routines = () => {
           const data = await getRoutines();
           setRoutines(data);
         } catch (error) {
-          console.log("Laden mislukt", error);
+          console.log("Loading failed", error);
         }
       };
       loadRoutines();
@@ -42,7 +42,7 @@ const Routines = () => {
       setRoutines([...routines, newRoutine]);
       setRoutineName("");
     } catch (error) {
-      console.log("Create Failed", error);
+      console.log("Create failed", error);
     }
   };
 

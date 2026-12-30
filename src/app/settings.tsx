@@ -55,7 +55,7 @@ const Settings = () => {
         const oldEvent = await Calendar.ExpoCalendarEvent.get(id);
         await oldEvent.delete();
       } catch (error) {
-        console.log("Oude afspraak bestond niet meer.");
+        console.log("Old calendar event no longer exists.");
       }
     }
   };
@@ -106,7 +106,7 @@ const Settings = () => {
       updateSettings({ calendarEventIds: newIds });
       setCalendarMessage("✓ Your training days are in your calendar!");
     } catch (error) {
-      console.log("Agenda mislukt", error);
+      console.log("Calendar failed", error);
       setCalendarMessage("Something went wrong, please try again.");
     }
   };
@@ -130,7 +130,7 @@ const Settings = () => {
       updateSettings({ calendarEventIds: [] });
       setCalendarMessage("Your workouts were removed from your calendar.");
     } catch (error) {
-      console.log("Verwijderen mislukt", error);
+      console.log("Remove from calendar failed", error);
       setCalendarMessage("Something went wrong, please try again.");
     }
   };
