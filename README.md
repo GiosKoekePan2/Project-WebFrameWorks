@@ -1,56 +1,129 @@
-# Welcome to your Expo app 👋
+# PRogress 💪
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+PRogress is a mobile workout tracker built with **React Native** and **Expo**.
+Create your own training routines, log every set during your workout, follow your
+rest time with a timer, voice coach and notification, and look back on your progress.
 
-## Get started
+Made by Giovanni for the course **Webframeworks** (AP Hogeschool, 2026).
 
-1. Install dependencies
+---
+
+## Features
+
+- **Routines** – create routines (e.g. _Monday – Legs + Shoulders_) and add exercises with sets, reps, start weight and rest time
+- **Exercise catalogue** – search exercises or create your own with a muscle group
+- **Workout mode** – log reps and weight per set, mark sets as done, rest timer between sets
+- **Resume** – an unfinished workout is saved locally and can be resumed after closing the app
+- **History** – all finished workouts with date and duration, plus a calendar that highlights training days
+- **Exercise detail** – personal record and all logged sets per exercise
+- **Home dashboard** – steps this session, workouts this week, last workout and the next routine in your schedule
+- **Settings** – voice coach on/off, daily step goal and training days in your calendar
+- **Delete** – remove routines, exercises from a routine and workouts
+
+## Expo features
+
+| Feature       | Package              | What it does in PRogress                                                                                 | Permission                                                |
+| ------------- | -------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Notifications | `expo-notifications` | Notification when your rest time is over (also when the phone is locked)                                 | Yes, the app keeps working without it and shows a warning |
+| Speech        | `expo-speech`        | Voice coach that announces your rest time and when the rest is over (can be turned off)                  | No                                                        |
+| Pedometer     | `expo-sensors`       | Step counter with a daily step goal on the home screen                                                   | Yes, a message is shown when it is unavailable or denied  |
+| Calendar      | `expo-calendar`      | Adds your training days as weekly recurring events (18:00) to the device calendar and removes them again | Yes, a message is shown when access is denied             |
+
+> ⚠️ **Pedometer** (on Android) and **Calendar** do not work in Expo Go.
+> The app is tested with a **development build** (see below).
+
+## Data
+
+**Supabase** (backend)
+
+| Table                               | Content                                                      |
+| ----------------------------------- | ------------------------------------------------------------ |
+| `exercises`                         | Exercise catalogue (shared exercises + your own)             |
+| `routines`                          | Your routines                                                |
+| `routine_exercises`                 | Exercises in a routine with sets, reps, weight and rest time |
+| `workout_sessions`                  | Finished workouts with start and end time                    |
+| `set_logs`                          | Every logged set (weight and reps)                           |
+| `profiles`, `follows`, `feed_posts` | Prepared for the social feed (next step)                     |
+
+Users are signed in **anonymously**, and Row Level Security makes sure everyone only sees their own data.
+
+**AsyncStorage** (on the device)
+
+| Key             | Content                                                                  |
+| --------------- | ------------------------------------------------------------------------ |
+| `activeWorkout` | The workout in progress, so it can be resumed after closing the app      |
+| `settings`      | Voice coach, step goal, training days and the ids of the calendar events |
+
+## Tech stack
+
+- Expo SDK 58 with **Expo Router** (file-based routing, native tabs)
+- React Native + **TypeScript**
+- **Context** for shared state (`WorkoutContext`, `SettingsContext`)
+- **Supabase** (`@supabase/supabase-js`)
+- **AsyncStorage**
+- `react-native-calendars` for the calendar on the History screen
+
+## Project structure
+
+```
+src/
+├── app/                      # screens (Expo Router)
+│   ├── _layout.tsx           # root Stack + providers
+│   ├── (tabs)/               # Home, Routines, History, Feed
+│   ├── routines/[id].tsx     # routine detail (dynamic route)
+│   ├── exercises/[id].tsx    # exercise detail (dynamic route)
+│   ├── workout/[routineId].tsx
+│   ├── add-exercise.tsx      # modal, receives routineId as parameter
+│   ├── settings.tsx
+│   └── scan.tsx
+├── components/               # Header, SetRow
+├── context/                  # WorkoutContext, SettingsContext
+├── constants/theme.ts        # colors, spacing, font sizes
+├── lib/                      # Supabase client + API functions
+└── types.ts                  # TypeScript interfaces
+```
+
+## Getting started
+
+1. **Install the dependencies**
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. **Create a `.env.local` file** in the root of the project with your Supabase credentials
+
+   ```bash
+   EXPO_PUBLIC_SUPABASE_URL=https://<your-project>.supabase.co
+   EXPO_PUBLIC_SUPABASE_KEY=<your-publishable-key>
+   ```
+
+3. **Build and install the development build** (needed for Pedometer and Calendar)
+
+   ```bash
+   npm install -g eas-cli
+   eas login
+   eas build --platform android --profile development
+   ```
+
+   Install the APK from the build link on your Android phone.
+
+4. **Start the app**
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+   Press `s` to switch to the development build if needed, and open **PRogress** on your phone.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Next steps
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- **Feed and Scan**: follow friends by scanning their QR code (`expo-camera`) and see their workouts in the feed.
+  The screens and navigation are already there, and the Supabase tables are prepared.
+- Add an exercise to a workout in progress.
 
-## Get a fresh project
+## Use of AI
 
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+In line with the project assignment, AI was used for the **project proposal**, the **Supabase connection**
+(client, tables, policies and query functions in `src/lib`) and the **styling**.
+Routing, lists, state, hooks, context, AsyncStorage, the Expo features and the components were written by myself.
