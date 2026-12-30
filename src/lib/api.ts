@@ -1,11 +1,11 @@
 import type {
-    Exercise,
-    NewRoutineExercise,
-    NewSetLog,
-    Routine,
-    RoutineExercise,
-    SetLog,
-    WorkoutSession,
+  Exercise,
+  NewRoutineExercise,
+  NewSetLog,
+  Routine,
+  RoutineExercise,
+  SetLog,
+  WorkoutSession,
 } from "@/types";
 import { supabase } from "./supabase";
 
@@ -61,7 +61,7 @@ export const getRoutines = async (): Promise<Routine[]> => {
   const { data, error } = await supabase
     .from("routines")
     .select("*")
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: true });
   if (error) throw error;
   return data;
 };
@@ -87,6 +87,13 @@ export const createRoutine = async (name: string): Promise<Routine> => {
 };
 
 export const deleteRoutine = async (id: number): Promise<void> => {
+  // eerst de oefeningen van die routine, dan de routine zelf
+  const { error: exercisesError } = await supabase
+    .from("routine_exercises")
+    .delete()
+    .eq("routine_id", id);
+  if (exercisesError) throw exercisesError;
+
   const { error } = await supabase.from("routines").delete().eq("id", id);
   if (error) throw error;
 };
@@ -183,4 +190,19 @@ export const getSetLogsForExercise = async (
     .order("id", { ascending: false });
   if (error) throw error;
   return data;
+};
+
+export const deleteWorkoutSession = async (id: number): Promise<void> => {
+  // eerst de sets van die workout, dan de workout zelf
+  const { error: setsError } = await supabase
+    .from("set_logs")
+    .delete()
+    .eq("session_id", id);
+  if (setsError) throw setsError;
+
+  const { error } = await supabase
+    .from("workout_sessions")
+    .delete()
+    .eq("id", id);
+  if (error) throw error;
 };
