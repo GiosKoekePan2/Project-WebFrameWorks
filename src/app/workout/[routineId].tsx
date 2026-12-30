@@ -1,4 +1,5 @@
 import Header from "@/components/Header";
+import SetRow from "@/components/SetRow";
 import { colors, fontSize, radius, spacing } from "@/constants/theme";
 import { SettingsContext } from "@/context/settingsContext";
 import { WorkoutContext } from "@/context/workoutContext";
@@ -185,106 +186,23 @@ const Workout = () => {
             </View>
 
             {item.sets.map((set, setIndex) => (
-              <View
+              <SetRow
                 key={set.setNumber}
-                style={[styles.setRow, set.done && styles.setRowDone]}
-              >
-                <View style={styles.setTop}>
-                  <Text style={styles.setNumber}>Set {set.setNumber}</Text>
-                  <Pressable
-                    onPress={async () => {
-                      updateSet(index, setIndex, { done: !set.done });
-                      if (!set.done) {
-                        setSecondsLeft(item.restSeconds);
-                        if (settings.voiceCoach) {
-                          Speech.speak(`Rest ${item.restSeconds} seconds`, {
-                            language: "en-US",
-                          });
-                        }
-                        await scheduleRestNotification(item.restSeconds);
-                      }
-                    }}
-                    style={({ pressed }) => [
-                      styles.doneButton,
-                      set.done && styles.doneButtonActive,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.doneText,
-                        set.done && styles.doneTextActive,
-                      ]}
-                    >
-                      {set.done ? "✓ Done" : "Complete"}
-                    </Text>
-                  </Pressable>
-                </View>
-
-                <View style={styles.setBottom}>
-                  <View style={styles.stepper}>
-                    <Pressable
-                      onPress={() =>
-                        updateSet(index, setIndex, {
-                          reps: Math.max(0, set.reps - 1),
-                        })
-                      }
-                      hitSlop={6}
-                      style={({ pressed }) => [
-                        styles.stepButton,
-                        pressed && styles.pressed,
-                      ]}
-                    >
-                      <Text style={styles.stepText}>-</Text>
-                    </Pressable>
-                    <Text style={styles.stepValue}>{set.reps} reps</Text>
-                    <Pressable
-                      onPress={() =>
-                        updateSet(index, setIndex, { reps: set.reps + 1 })
-                      }
-                      hitSlop={6}
-                      style={({ pressed }) => [
-                        styles.stepButton,
-                        pressed && styles.pressed,
-                      ]}
-                    >
-                      <Text style={styles.stepText}>+</Text>
-                    </Pressable>
-                  </View>
-
-                  <View style={styles.stepper}>
-                    <Pressable
-                      onPress={() =>
-                        updateSet(index, setIndex, {
-                          weight: Math.max(0, set.weight - 2.5),
-                        })
-                      }
-                      hitSlop={6}
-                      style={({ pressed }) => [
-                        styles.stepButton,
-                        pressed && styles.pressed,
-                      ]}
-                    >
-                      <Text style={styles.stepText}>-</Text>
-                    </Pressable>
-                    <Text style={styles.stepValue}>{set.weight} kg</Text>
-                    <Pressable
-                      onPress={() => {
-                        updateSet(index, setIndex, {
-                          weight: set.weight + 2.5,
-                        });
-                      }}
-                      hitSlop={6}
-                      style={({ pressed }) => [
-                        styles.stepButton,
-                        pressed && styles.pressed,
-                      ]}
-                    >
-                      <Text style={styles.stepText}>+</Text>
-                    </Pressable>
-                  </View>
-                </View>
-              </View>
+                set={set}
+                onChange={(change) => updateSet(index, setIndex, change)}
+                onToggleDone={async () => {
+                  updateSet(index, setIndex, { done: !set.done });
+                  if (!set.done) {
+                    setSecondsLeft(item.restSeconds);
+                    if (settings.voiceCoach) {
+                      Speech.speak(`Rest ${item.restSeconds} seconds`, {
+                        language: "en-US",
+                      });
+                    }
+                    await scheduleRestNotification(item.restSeconds);
+                  }
+                }}
+              />
             ))}
           </View>
         )}
@@ -399,72 +317,6 @@ const styles = StyleSheet.create({
   restInfo: {
     color: colors.textDim,
     fontSize: fontSize.small,
-  },
-  setRow: {
-    gap: spacing.sm,
-    backgroundColor: colors.cardAlt,
-    borderRadius: radius.md,
-    padding: spacing.md,
-  },
-  setTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  setBottom: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  setRowDone: {
-    backgroundColor: colors.successSoft,
-  },
-  setNumber: {
-    color: colors.textMuted,
-    fontWeight: "700",
-    fontSize: fontSize.body,
-  },
-  stepper: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-  },
-  stepButton: {
-    width: 30,
-    height: 30,
-    borderRadius: radius.sm,
-    backgroundColor: colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepText: {
-    color: colors.text,
-    fontSize: fontSize.large,
-    fontWeight: "700",
-  },
-  stepValue: {
-    color: colors.text,
-    fontWeight: "700",
-    minWidth: 54,
-    textAlign: "center",
-  },
-  doneButton: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-  doneButtonActive: {
-    backgroundColor: colors.success,
-    borderColor: colors.success,
-  },
-  doneText: {
-    color: colors.primary,
-    fontWeight: "700",
-  },
-  doneTextActive: {
-    color: colors.text,
   },
   footer: {
     paddingHorizontal: spacing.lg,
