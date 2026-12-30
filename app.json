@@ -17,7 +17,12 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.READ_CALENDAR",
+        "android.permission.WRITE_CALENDAR"
+      ],
+      "package": "com.gioskoekepan2.PRogress"
     },
     "web": {
       "output": "server",
@@ -32,11 +37,34 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "PRogress gebruikt je bewegingssensor om je stappen te tellen."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "PRogress zet je trainingsdagen in je agenda."
+        }
+      ],
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "ee403bbf-0758-496f-8952-7790ea10e860"
+      }
     }
   }
 }
