@@ -1,8 +1,19 @@
+import { colors } from "@/constants/theme";
 import { NativeTabs } from "expo-router/native-tabs";
 
 const TabLayout = () => {
   return (
-    <NativeTabs>
+    <NativeTabs
+      backgroundColor={colors.card}
+      tintColor={colors.primary}
+      indicatorColor={colors.primarySoft}
+      rippleColor={colors.primarySoft}
+      iconColor={{ default: colors.textDim, selected: colors.primary }}
+      labelStyle={{
+        default: { color: colors.textDim },
+        selected: { color: colors.primary, fontWeight: "700" },
+      }}
+    >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

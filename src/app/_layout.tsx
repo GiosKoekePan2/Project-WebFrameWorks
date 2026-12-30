@@ -1,7 +1,9 @@
+import { colors } from "@/constants/theme";
 import SettingsProvider from "@/context/settingsContext";
 import WorkoutProvider from "@/context/workoutContext";
 import * as Notifications from "expo-notifications";
 import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -16,7 +18,13 @@ const RootLayout = () => {
   return (
     <SettingsProvider>
       <WorkoutProvider>
-        <Stack>
+        {/* lichte iconen in de statusbalk, want de app is donker */}
+        <StatusBar style="light" />
+        <Stack
+          screenOptions={{
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        >
           <Stack.Screen
             name="(tabs)"
             options={{ headerShown: false, title: "Home" }}
