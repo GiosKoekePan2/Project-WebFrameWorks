@@ -1,6 +1,6 @@
 import Header from "@/components/Header";
 import { ensureSession, getWorkoutSessions } from "@/lib/api";
-import type { WorkoutSession } from "@/type";
+import type { WorkoutSession } from "@/types";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";

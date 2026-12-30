@@ -1,13 +1,14 @@
 import Header from "@/components/Header";
+import { WorkoutContext } from "@/context/workoutContext";
 import { ensureSession, getRoutineById, getRoutineExercises } from "@/lib/api";
-import type { Routine, RoutineExercise } from "@/type";
+import type { Routine, RoutineExercise } from "@/types";
 import {
   Link,
   router,
   useFocusEffect,
   useLocalSearchParams,
 } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useContext, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -20,6 +21,8 @@ import {
 const RoutineDetail = () => {
   const { id } = useLocalSearchParams<{ id: string }>();
   const routineId = Number(id);
+
+  const { activeWorkout } = useContext(WorkoutContext);
 
   const [routine, setRoutine] = useState<Routine | null>(null);
   const [routineExercises, setRoutineExercises] = useState<RoutineExercise[]>(
@@ -67,11 +70,24 @@ const RoutineDetail = () => {
   return (
     <View style={styles.container}>
       <Header title={routine.name} onBack={() => router.back()} />
-      <Link href={`/workout/${routineId}`} asChild>
-        <Pressable>
-          <Text>Start Workout</Text>
-        </Pressable>
-      </Link>
+      {!activeWorkout ? (
+        <Link href={`/workout/${routineId}`} asChild>
+          <Pressable>
+            <Text>Start Workout</Text>
+          </Pressable>
+        </Link>
+      ) : (
+        <View>
+          {activeWorkout.routineId !== routineId && (
+            <Text>Je bent al bezig met: {activeWorkout.routineName}</Text>
+          )}
+          <Link href={`/workout/${activeWorkout.routineId}`} asChild>
+            <Pressable>
+              <Text>Resume</Text>
+            </Pressable>
+          </Link>
+        </View>
+      )}
       <Link
         href={{ pathname: "/add-exercise", params: { routineId: routineId } }}
         asChild

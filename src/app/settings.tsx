@@ -66,7 +66,7 @@ const Settings = () => {
 
     const { status } = await Calendar.requestCalendarPermissions();
     if (status !== "granted") {
-      setCalendarMessage("Geen toegang tot je agenda");
+      setCalendarMessage("Geen toegang tot je agenda.");
       return;
     }
 
@@ -77,7 +77,7 @@ const Settings = () => {
       calendars.find((c) => c.allowsModifications);
 
     if (!calendar) {
-      setCalendarMessage("Geen agenda gevonden");
+      setCalendarMessage("Geen agenda gevonden.");
       return;
     }
 
@@ -118,7 +118,7 @@ const Settings = () => {
 
     const { status } = await Calendar.requestCalendarPermissions();
     if (status !== "granted") {
-      setCalendarMessage("Geen toegang tot je agenda");
+      setCalendarMessage("Geen toegang tot je agenda.");
       return;
     }
 

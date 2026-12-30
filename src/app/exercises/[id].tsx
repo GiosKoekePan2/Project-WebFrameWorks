@@ -4,7 +4,7 @@ import {
   getExerciseById,
   getSetLogsForExercise,
 } from "@/lib/api";
-import type { Exercise, SetLog } from "@/type";
+import type { Exercise, SetLog } from "@/types";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
@@ -20,7 +20,7 @@ const ExerciseDetail = () => {
   const exerciseId = Number(id);
 
   const [exercise, setExercise] = useState<Exercise | null>(null);
-  const [setlogs, setSetLogs] = useState<SetLog[]>([]);
+  const [setLogs, setSetLogs] = useState<SetLog[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
 
   const loadExercise = async () => {
@@ -62,16 +62,20 @@ const ExerciseDetail = () => {
 
   const personalRecord = Math.max(
     0,
-    ...setlogs.map((setlog) => setlog.weight_kg),
+    ...setLogs.map((setlog) => setlog.weight_kg),
   );
 
   return (
     <View style={styles.container}>
       <Header title={exercise.name} onBack={() => router.back()} />
-      <Text>Personal record: {personalRecord}</Text>
+      <Text>
+        {personalRecord > 0
+          ? `Personal record: ${personalRecord} kg`
+          : "Nog geen record"}
+      </Text>
 
       <FlatList
-        data={setlogs}
+        data={setLogs}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
           <Text>

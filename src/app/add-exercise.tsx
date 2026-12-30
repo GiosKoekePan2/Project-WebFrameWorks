@@ -5,7 +5,7 @@ import {
   ensureSession,
   getExercises,
 } from "@/lib/api";
-import type { Exercise } from "@/type";
+import type { Exercise } from "@/types";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import {
@@ -36,6 +36,7 @@ const AddExercise = () => {
   const [search, setSearch] = useState<string>("");
 
   const [newMuscleGroup, setNewMuscleGroup] = useState<string>("");
+  const [message, setMessage] = useState<string>("");
 
   useEffect(() => {
     const loadExercises = async () => {
@@ -51,14 +52,24 @@ const AddExercise = () => {
   }, []);
 
   const handleAddExercise = async () => {
-    if (!selectedExercise) return;
+    setMessage("");
+    if (!selectedExercise) {
+      setMessage("Kies eerst een oefening.");
+      return;
+    }
     if (
       isNaN(Number(sets)) ||
       isNaN(Number(reps)) ||
       isNaN(Number(startWeight)) ||
-      isNaN(Number(restTime))
-    )
+      isNaN(Number(restTime)) ||
+      Number(sets) <= 0 ||
+      Number(reps) <= 0 ||
+      Number(startWeight) < 0 ||
+      Number(restTime) < 0
+    ) {
+      setMessage("Controleer je invoer.");
       return;
+    }
 
     try {
       await addExerciseToRoutine({
@@ -169,6 +180,7 @@ const AddExercise = () => {
         onChangeText={(text) => setRestTime(text)}
         style={{ height: 40, width: 200, borderColor: "gray", borderWidth: 1 }}
       />
+      {message !== "" && <Text>{message}</Text>}
       <Pressable onPress={handleAddExercise}>
         <Text>Add to routine</Text>
       </Pressable>

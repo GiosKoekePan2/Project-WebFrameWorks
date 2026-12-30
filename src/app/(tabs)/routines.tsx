@@ -1,15 +1,15 @@
 import Header from "@/components/Header";
 import { createRoutine, ensureSession, getRoutines } from "@/lib/api";
-import type { Routine } from "@/type";
+import type { Routine } from "@/types";
 import { Link } from "expo-router";
 import { useEffect, useState } from "react";
 import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
+    FlatList,
+    Pressable,
+    StyleSheet,
+    Text,
+    TextInput,
+    View,
 } from "react-native";
 
 const Routines = () => {

@@ -1,12 +1,12 @@
 import type {
-  Exercise,
-  NewRoutineExercise,
-  NewSetLog,
-  Routine,
-  RoutineExercise,
-  SetLog,
-  WorkoutSession,
-} from "@/type";
+    Exercise,
+    NewRoutineExercise,
+    NewSetLog,
+    Routine,
+    RoutineExercise,
+    SetLog,
+    WorkoutSession,
+} from "@/types";
 import { supabase } from "./supabase";
 
 // ---------- Login ----------

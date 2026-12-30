@@ -80,7 +80,7 @@ const Workout = () => {
     Speech.speak("Rust voorbij, volgende set!", { language: "nl-NL" });
   }, [secondsLeft, settings.voiceCoach]);
 
-  if (!activeWorkout) {
+  if (!activeWorkout || activeWorkout.routineId !== targetRoutineId) {
     return (
       <View style={styles.container}>
         <ActivityIndicator />

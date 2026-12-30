@@ -1,10 +1,10 @@
 import { saveWorkout } from "@/lib/api";
 import type {
-  ActiveSet,
-  ActiveWorkout,
-  Routine,
-  RoutineExercise,
-} from "@/type";
+    ActiveSet,
+    ActiveWorkout,
+    Routine,
+    RoutineExercise,
+} from "@/types";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, ReactNode, useEffect, useState } from "react";
 
