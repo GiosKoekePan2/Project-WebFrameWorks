@@ -47,7 +47,7 @@ const AddExercise = () => {
         const data = await getExercises();
         setExercises(data);
       } catch (error) {
-        console.log("Loading Failed", error);
+        console.log("Loading failed", error);
       }
     };
     loadExercises();

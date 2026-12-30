@@ -33,7 +33,7 @@ const ExerciseDetail = () => {
       setExercise(exerciseData);
       setSetLogs(setLogsData);
     } catch (error) {
-      console.log("Laden mislukt", error);
+      console.log("Loading failed", error);
     } finally {
       setLoading(false);
     }
